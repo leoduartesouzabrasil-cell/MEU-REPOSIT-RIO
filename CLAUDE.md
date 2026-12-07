@@ -81,3 +81,9 @@ Duração máxima: 50 a 60 s.
 - Conversas longas gastam a janela de contexto: **comece uma conversa nova a cada vídeo**. Tudo o que importa está neste arquivo, em `identidade/IDENTIDADE.md`, `ferramentas/LEIA-ME.md`, nos roteiros e no git.
 - Ver imagens só em folhas pequenas; ler arquivos grandes por trechos (`grep`/`sed -n`); renders sempre em segundo plano.
 
+
+## Economia de tokens (pedido do autor)
+- Respostas curtas, só o essencial; não repetir o que já foi dito.
+- Buscar com `grep` e ler só trechos; não abrir arquivos grandes inteiros.
+- Não usar subagentes sem o autor pedir.
+- Ver imagens só em folhas pequenas; não instalar conectores/MCP para "economizar" (só aumentam o contexto).
