@@ -42,24 +42,34 @@ def recortar(caminho, lado):
     arte.putalpha(alfa)
     return arte
 
+def altura(ls):
+    return sum(0.5 if l is None else 1 for l in ls)
+
 def slide(texto, W, H, imagem=None):
     w, h = W // ESCALA, H // ESCALA
     m = int(w * MARGEM); larg = w - 2 * m
-    palavras = texto.split()
+    paragrafos = [p.split() for p in texto.split("\n") if p.strip()]  # cada linha do bloco = um parágrafo
+    palavras = [w for p in paragrafos for w in p]
     # tamanho fixo como no meme (linha ~12% da largura); só diminui se o texto for longo
     for tam in range(int(w * 0.112), 8, -1):
         f = ImageFont.truetype(FONTE, tam)
-        ls = linhas(palavras, f, larg)
+        ls = []
+        for k, p in enumerate(paragrafos):
+            if k: ls.append(None)  # meia linha de respiro entre parágrafos
+            ls += linhas(p, f, larg)
         alt_l = tam * 1.18
-        if len(ls) * alt_l <= h * (0.40 if imagem else 0.62) and all(f.getlength(x) * APERTO <= larg for x in palavras):
+        if altura(ls) * alt_l <= h * (0.40 if imagem else 0.62) and all(f.getlength(x) * APERTO <= larg for x in palavras):
             break
     img = Image.new("RGB", (w, h), VERDE)
-    y0 = (h - len(ls) * alt_l) / 2
+    y0 = (h - altura(ls) * alt_l) / 2
     if imagem:  # arte em cima, texto logo abaixo
         lado_arte = int(H * 0.48)
-        y_arte = int((H - lado_arte - len(ls) * alt_l * ESCALA - H * 0.03) / 2)
+        y_arte = int((H - lado_arte - altura(ls) * alt_l * ESCALA - H * 0.03) / 2)
         y0 = (y_arte + lado_arte + H * 0.03) / ESCALA
+    yl = y0
     for i, ln in enumerate(ls):
+        if ln is None:
+            yl += alt_l * 0.5; continue
         # cada palavra vira uma imagem estreitada
         pecas = []
         for p in ln:
@@ -72,12 +82,13 @@ def slide(texto, W, H, imagem=None):
             im = im.resize((max(1, int(bw * APERTO)), int(tam * 1.4)), Image.LANCZOS)
             pecas.append(im)
         total = sum(p.width for p in pecas)
-        ultima_curta = i == len(ls) - 1 and total < larg * 0.6
+        ultima_curta = (i == len(ls) - 1 or ls[i + 1] is None) and total < larg * 0.6
         gap = f.getlength(" ") * APERTO if (len(pecas) == 1 or ultima_curta) else (larg - total) / (len(pecas) - 1)
         x = m
         for p in pecas:
-            img.paste(TINTA, (int(x), int(y0 + i * alt_l)), p)
+            img.paste(TINTA, (int(x), int(yl)), p)
             x += p.width + gap
+        yl += alt_l
     img = img.resize((W, H), Image.BICUBIC).filter(ImageFilter.GaussianBlur(2.2))
     if imagem:
         arte = recortar(imagem, lado_arte)
@@ -98,5 +109,5 @@ if __name__ == "__main__":
             linha, _, t = t.partition("\n")
             imagem = os.path.join(os.path.dirname(os.path.abspath(args[0])), linha[5:].strip())
         caminho = os.path.join(args[1], f"slide-{n:02d}.jpg")
-        slide(" ".join(t.split()), W, H, imagem).save(caminho, quality=92)
+        slide("\n".join(" ".join(l.split()) for l in t.split("\n")), W, H, imagem).save(caminho, quality=92)
         print(caminho)
