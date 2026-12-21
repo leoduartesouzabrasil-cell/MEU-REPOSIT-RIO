@@ -4,6 +4,7 @@ justificado e meio borrado (imagem pequena ampliada).
 Uso: python3 gerar.py textos.txt saida/   (um slide por bloco, separados por linha em branco)
 Para pôr uma arte no slide, comece o bloco com a linha:  @img caminho/da/arte.png
 (o fundo branco da arte é retirado e ela se funde no verde).
+Para o logo embaixo (numa cor só, fundida no verde):  @logo caminho/do/logo.png
 Opções: --quadrado (1080x1080; padrão 1080x1350, 4:5 do Instagram)
 """
 import sys, os
@@ -45,7 +46,7 @@ def recortar(caminho, lado):
 def altura(ls):
     return sum(0.5 if l is None else 1 for l in ls)
 
-def slide(texto, W, H, imagem=None):
+def slide(texto, W, H, imagem=None, logo=None):
     w, h = W // ESCALA, H // ESCALA
     m = int(w * MARGEM); larg = w - 2 * m
     paragrafos = [p.split() for p in texto.split("\n") if p.strip()]  # cada linha do bloco = um parágrafo
@@ -58,10 +59,12 @@ def slide(texto, W, H, imagem=None):
             if k: ls.append(None)  # meia linha de respiro entre parágrafos
             ls += linhas(p, f, larg)
         alt_l = tam * 1.18
-        if altura(ls) * alt_l <= h * (0.40 if imagem else 0.62) and all(f.getlength(x) * APERTO <= larg for x in palavras):
+        if altura(ls) * alt_l <= h * (0.40 if imagem else 0.52 if logo else 0.62) and all(f.getlength(x) * APERTO <= larg for x in palavras):
             break
     img = Image.new("RGB", (w, h), VERDE)
     y0 = (h - altura(ls) * alt_l) / 2
+    if logo:  # logo embaixo: o texto sobe um pouco
+        y0 -= h * 0.11
     if imagem:  # arte em cima, texto logo abaixo
         lado_arte = int(H * 0.48)
         y_arte = int((H - lado_arte - altura(ls) * alt_l * ESCALA - H * 0.03) / 2)
@@ -96,6 +99,16 @@ def slide(texto, W, H, imagem=None):
         a2 = arte.resize((arte.width // 2, arte.height // 2), Image.LANCZOS).resize(arte.size, Image.BICUBIC)
         a2 = a2.filter(ImageFilter.GaussianBlur(1.0))
         img.paste(a2, ((W - arte.width) // 2, y_arte), a2)
+    if logo:
+        lg = Image.open(logo).convert("RGBA")
+        lg = lg.crop(lg.getbbox())
+        lw = int(W * 0.30); lg = lg.resize((lw, int(lg.height * lw / lg.width)), Image.LANCZOS)
+        # uma cor só, o mesmo vermelho "impresso" no verde da estrela da arte
+        cor = tuple(255 * c // 255 if i == 0 else 0 for i, c in enumerate(VERDE))
+        tinta = Image.new("RGB", lg.size, cor)
+        a = lg.getchannel("A")
+        a = a.resize((lw // 2, a.height // 2), Image.LANCZOS).resize(lg.size, Image.BICUBIC).filter(ImageFilter.GaussianBlur(1.0))
+        img.paste(tinta, ((W - lw) // 2, int(H * 0.95) - lg.height), a)
     return img
 
 if __name__ == "__main__":
@@ -104,10 +117,13 @@ if __name__ == "__main__":
     textos = [b.strip() for b in open(args[0], encoding="utf-8").read().split("\n\n") if b.strip()]
     os.makedirs(args[1], exist_ok=True)
     for n, t in enumerate(textos, 1):
-        imagem = None
-        if t.startswith("@img "):
+        imagem = logo = None
+        base = os.path.dirname(os.path.abspath(args[0]))
+        while t.startswith("@"):
             linha, _, t = t.partition("\n")
-            imagem = os.path.join(os.path.dirname(os.path.abspath(args[0])), linha[5:].strip())
+            cmd, _, cam = linha.partition(" ")
+            if cmd == "@img": imagem = os.path.join(base, cam.strip())
+            if cmd == "@logo": logo = os.path.join(base, cam.strip())
         caminho = os.path.join(args[1], f"slide-{n:02d}.jpg")
-        slide("\n".join(" ".join(l.split()) for l in t.split("\n")), W, H, imagem).save(caminho, quality=92)
+        slide("\n".join(" ".join(l.split()) for l in t.split("\n")), W, H, imagem, logo).save(caminho, quality=92)
         print(caminho)
