@@ -5,7 +5,7 @@ Uso: python3 gerar.py textos.txt saida/   (um slide por bloco, separados por lin
 Para pôr uma arte no slide, comece o bloco com a linha:  @img caminho/da/arte.png
 (o fundo branco da arte é retirado e ela se funde no verde).
 Para o logo embaixo (numa cor só, fundida no verde):  @logo caminho/do/logo.png
-Opções: --quadrado (1080x1080; padrão 1080x1350, 4:5 do Instagram)
+Opções: --vermelho (fundo vermelho #C8201E), --quadrado (1080x1080; padrão 1080x1350, 4:5 do Instagram)
 """
 import sys, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -114,6 +114,8 @@ def slide(texto, W, H, imagem=None, logo=None):
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     W, H = (1080, 1080) if "--quadrado" in sys.argv else (1080, 1350)
+    if "--vermelho" in sys.argv:  # mesmo estilo, fundo vermelho da identidade
+        VERDE = (200, 32, 30)
     textos = [b.strip() for b in open(args[0], encoding="utf-8").read().split("\n\n") if b.strip()]
     os.makedirs(args[1], exist_ok=True)
     for n, t in enumerate(textos, 1):
