@@ -76,7 +76,7 @@ def quadro(k):
     lum = np.clip(lum0 + ruido * (lum0 > 0.08) * (lum0 < 0.95), 0, 1)[..., None]
     # tudo vira tinta sobre o vermelho: o branco da camisa é o próprio fundo
     rgb = TINTA * (1 - lum) + VERMELHO * lum
-    rgb[verm] = ESTRELA
+    rgb[verm] = TINTA  # estrela da camisa em preto
     img = Image.new("RGB", (W, H), tuple(int(v) for v in VERMELHO))
     img.paste(topo.crop((0, 0, W, AY + 20)), (0, 0))
     fundo = np.asarray(img).astype(float).copy()

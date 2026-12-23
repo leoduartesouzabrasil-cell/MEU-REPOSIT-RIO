@@ -117,7 +117,7 @@ if __name__ == "__main__":
     W, H = (1080, 1080) if "--quadrado" in sys.argv else (1080, 1350)
     if "--vermelho" in sys.argv:  # mesmo estilo, fundo vermelho da identidade
         VERDE = (200, 32, 30)
-        LOGO_COR = (140, 18, 16)  # o mesmo vermelho escuro das estrelas
+        LOGO_COR = TINTA  # logo em preto no fundo vermelho
     textos = [b.strip() for b in open(args[0], encoding="utf-8").read().split("\n\n") if b.strip()]
     os.makedirs(args[1], exist_ok=True)
     for n, t in enumerate(textos, 1):
