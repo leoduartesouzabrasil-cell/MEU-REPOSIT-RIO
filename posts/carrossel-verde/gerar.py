@@ -15,6 +15,7 @@ FONTE = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
 ESCALA = 3          # desenha em 1/3 do tamanho e amplia: dá o borrão do meme
 APERTO = 0.80       # estreita a letra (efeito "Arial Narrow")
 MARGEM = 0.065
+LOGO_COR = None   # None = vermelho "impresso" no fundo; no fundo vermelho usa um vermelho mais fundo
 MESCLA = 1.0      # 0 = arte com as cores originais, 1 = arte toda "impressa" no verde      # margem lateral, fração da largura
 
 def linhas(palavras, fonte, largura):
@@ -104,7 +105,7 @@ def slide(texto, W, H, imagem=None, logo=None):
         lg = lg.crop(lg.getbbox())
         lw = int(W * 0.30); lg = lg.resize((lw, int(lg.height * lw / lg.width)), Image.LANCZOS)
         # uma cor só, o mesmo vermelho "impresso" no verde da estrela da arte
-        cor = tuple(255 * c // 255 if i == 0 else 0 for i, c in enumerate(VERDE))
+        cor = LOGO_COR or tuple(255 * c // 255 if i == 0 else 0 for i, c in enumerate(VERDE))
         tinta = Image.new("RGB", lg.size, cor)
         a = lg.getchannel("A")
         a = a.resize((lw // 2, a.height // 2), Image.LANCZOS).resize(lg.size, Image.BICUBIC).filter(ImageFilter.GaussianBlur(1.0))
@@ -116,6 +117,7 @@ if __name__ == "__main__":
     W, H = (1080, 1080) if "--quadrado" in sys.argv else (1080, 1350)
     if "--vermelho" in sys.argv:  # mesmo estilo, fundo vermelho da identidade
         VERDE = (200, 32, 30)
+        LOGO_COR = (140, 18, 16)  # o mesmo vermelho escuro das estrelas
     textos = [b.strip() for b in open(args[0], encoding="utf-8").read().split("\n\n") if b.strip()]
     os.makedirs(args[1], exist_ok=True)
     for n, t in enumerate(textos, 1):
